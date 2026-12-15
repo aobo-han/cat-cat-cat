@@ -7,7 +7,7 @@
 **Team echomind（复旦大学 5 人团队）· 未来智造智能体大赛决赛作品**  
 韩奥博 · 胡圣航 · 张语菲 · 史沐凡 · 李柏慷
 
-[![CI 7/7](https://img.shields.io/badge/GitHub%20Actions-7%2F7%20CI-0E419C)](https://github.com/54123-phoenix/cat-cat-cat/actions)
+[![CI 7/7](https://img.shields.io/badge/GitHub%20Actions-7%2F7%20CI-0E419C)](https://github.com/aobo-han/cat-cat-cat/actions)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)](https://react.dev)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.104-009688?logo=fastapi)](https://fastapi.tiangolo.com)
 [![Taro](https://img.shields.io/badge/Taro-4%20WeApp-1677FF)](https://taro.zone)
@@ -33,7 +33,7 @@
 
 **75 秒实机演示**：从北区橘白「饺子」的跨视角识别，走到猫猫护照、校园点位热度视图、猫情报与社区。
 
-[观看 / 下载两版 1080p 视频](https://github.com/54123-phoenix/cat-cat-cat/releases/tag/v2026.12.13-finals-demo) · [完整静态展示页](showcase/index.html) · [分镜与复现说明](docs/DEMO_SCRIPT.md)
+[观看 / 下载两版 1080p 视频](https://github.com/aobo-han/cat-cat-cat/releases/tag/v2026.12.13-finals-demo) · [完整静态展示页](showcase/index.html) · [分镜与复现说明](docs/DEMO_SCRIPT.md)
 
 - **多角度照片墙**：饺子（id=46）保留 7 张同猫照片，卡卡（id=12）保留 6 张；新增素材来自本地校园实拍源图，校正方向后以长边 1600px 用于页面展示。
 - **跨视角核对**：`1ebd1de9_148826_6.jpg` 与 `4581d96c_108968_0.jpg` 留在参考库之外，真实 YOLOv8m + DINOv3 本地引擎均返回 `confirmed`、命中饺子，再由用户双图核对并提交。
@@ -112,7 +112,7 @@
 > 模型不是启动档案、社区与管理功能的前提；缺少模型时识别返回 `unavailable`，猫情报自动使用本地引擎。
 
 ```bash
-git clone https://github.com/54123-phoenix/cat-cat-cat.git
+git clone https://github.com/aobo-han/cat-cat-cat.git
 cd cat-cat-cat
 git lfs pull
 
