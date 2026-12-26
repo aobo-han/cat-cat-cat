@@ -1,4 +1,4 @@
-from app.time_utils import utc_now, CAMPUS_TIMEZONE
+from app.time_utils import SLOT_HOURS, campus_slot, utc_now
 from datetime import datetime, timedelta
 from typing import Optional
 
@@ -10,7 +10,7 @@ from app import models
 
 router = APIRouter(prefix="/api/routes", tags=["routes"])
 
-TIME_SLOTS = ("morning", "noon", "afternoon", "evening", "anytime")
+TIME_SLOTS = (*SLOT_HOURS, "anytime")
 
 SLOT_TITLE = {
     "morning": "清晨校园猫路线",
@@ -18,13 +18,6 @@ SLOT_TITLE = {
     "afternoon": "午后校园猫路线",
     "evening": "傍晚校园猫路线",
     "anytime": "校园猫路线推荐",
-}
-
-SLOT_HOURS = {
-    "morning": (5, 11),
-    "noon": (11, 14),
-    "afternoon": (14, 18),
-    "evening": (18, 24),
 }
 
 
@@ -56,9 +49,8 @@ def recommendations(
         .all()
     )
 
-    start_h, end_h = SLOT_HOURS.get(time_slot, (None, None))
-    if start_h is not None:
-        sightings = [s for s in sightings if start_h <= s.created_at.astimezone(CAMPUS_TIMEZONE).hour < end_h]
+    if time_slot != "anytime":
+        sightings = [s for s in sightings if campus_slot(s.created_at) == time_slot]
 
     groups: dict[str, dict] = {}
     for s in sightings:

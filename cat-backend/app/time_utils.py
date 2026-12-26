@@ -6,6 +6,12 @@ from sqlalchemy import DateTime
 from sqlalchemy.types import TypeDecorator
 
 CAMPUS_TIMEZONE = timezone(timedelta(hours=8))
+SLOT_HOURS = {
+    "morning": (5, 11),
+    "noon": (11, 14),
+    "afternoon": (14, 18),
+    "evening": (18, 24),
+}
 
 
 def utc_now() -> datetime:
@@ -17,6 +23,15 @@ def as_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
         value = value.replace(tzinfo=timezone.utc)
     return value.astimezone(timezone.utc)
+
+
+def campus_slot(value: datetime) -> str:
+    """Use the same local clock for activity summaries and route filters."""
+    hour = as_utc(value).astimezone(CAMPUS_TIMEZONE).hour
+    for slot, (start, end) in SLOT_HOURS.items():
+        if start <= hour < end:
+            return slot
+    return "night"
 
 
 def campus_date(value: datetime | None = None) -> date:

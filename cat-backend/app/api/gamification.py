@@ -1,4 +1,4 @@
-from app.time_utils import utc_now, campus_date, campus_day_bounds, CAMPUS_TIMEZONE
+from app.time_utils import utc_now, campus_date, campus_day_bounds, campus_slot, CAMPUS_TIMEZONE
 import json
 import random
 import hashlib
@@ -533,7 +533,7 @@ def route_story(
 
     start_h, end_h = SLOT_HOURS.get(time_slot, (None, None))
     if start_h is not None:
-        sightings = [s for s in sightings if start_h <= s.created_at.astimezone(CAMPUS_TIMEZONE).hour < end_h]
+        sightings = [s for s in sightings if campus_slot(s.created_at) == time_slot]
 
     groups: dict[str, dict] = {}
     for s in sightings:
