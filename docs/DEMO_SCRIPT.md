@@ -2,7 +2,7 @@
 
 ## 决赛压轴视频（2026-12-11 更新，75 秒）
 
-成片入口：[静音口播版与轻音乐版](https://github.com/54123-phoenix/cat-cat-cat/releases/tag/v2026.12.13-finals-demo)。建议放在决赛 PPT Slide 9 之后、谢谢聆听之前。视频没有解说人声，讲者现场口播。
+成片入口：[静音口播版与轻音乐版](https://github.com/aobo-han/cat-cat-cat/releases/tag/v2026.12.13-finals-demo)。建议放在决赛 PPT Slide 9 之后、谢谢聆听之前。视频没有解说人声，讲者现场口播。
 
 | 时间 | 真实演示内容 |
 |---|---|

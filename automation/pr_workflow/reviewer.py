@@ -335,7 +335,7 @@ def build_reviewer_prompt(ctx: PRContext, pre_gate: PreGateResult) -> str:
     schema_json = json.dumps(MAIN_REVIEW_SCHEMA, indent=2)
 
     return (
-        "You are the Main Reviewer Agent for repository `54123-phoenix/cat-cat-cat`.\n"
+        f"You are the Main Reviewer Agent for repository `{DEFAULT_REPO}`.\n"
         "Apply R3 fail-closed grading rules:\n"
         "- Return `verdict: \"PASS\"` ONLY when the change is obvious, simple, low-risk, "
         "has ZERO security or data-leak risk, and deterministic pre-gate is clear.\n"

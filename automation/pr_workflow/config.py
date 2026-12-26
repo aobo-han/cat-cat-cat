@@ -10,7 +10,7 @@ import subprocess
 import tomllib
 from typing import Callable
 
-DEFAULT_REPO = "54123-phoenix/cat-cat-cat"
+DEFAULT_REPO = "aobo-han/cat-cat-cat"
 
 DEFAULT_CODEX_MODEL = "gpt-6.2-astra"
 ALLOWED_CODEX_EFFORTS: tuple[str, ...] = ("high", "xhigh")

@@ -24,7 +24,7 @@
 ### 1. 克隆与安装
 
 ```bash
-git clone https://github.com/54123-phoenix/cat-cat-cat.git
+git clone https://github.com/aobo-han/cat-cat-cat.git
 cd cat-cat-cat
 git lfs pull
 

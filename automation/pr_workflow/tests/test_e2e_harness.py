@@ -149,7 +149,7 @@ class TestGateTemplateAndDocs(unittest.TestCase):
         thread.start()
         try:
             api_url = f"http://127.0.0.1:{server.server_port}"
-            status_path = f"/repos/54123-phoenix/cat-cat-cat/commits/{head_sha}/statuses"
+            status_path = f"/repos/aobo-han/cat-cat-cat/commits/{head_sha}/statuses"
 
             scenarios = [
                 (
@@ -216,7 +216,7 @@ class TestGateTemplateAndDocs(unittest.TestCase):
                     env["PR_NUMBER"] = "42"
                     env["PR_LABELS_JSON"] = json.dumps([LABEL_PASS])
                     env["HEAD_SHA"] = head_sha
-                    env["GITHUB_REPOSITORY"] = "54123-phoenix/cat-cat-cat"
+                    env["GITHUB_REPOSITORY"] = "aobo-han/cat-cat-cat"
                     env["GITHUB_API_URL"] = api_url
                     env["GH_TOKEN"] = "test-workflow-token"
                     env.pop("PR_COMMIT_STATUS_STATE", None)
@@ -316,7 +316,7 @@ class TestGateTemplateAndDocs(unittest.TestCase):
         self.assertGreater(len(doc_text.strip()), 500)
 
         required_snippets = [
-            "54123-phoenix/cat-cat-cat",
+            "aobo-han/cat-cat-cat",
             DEFAULT_CODEX_MODEL,
             DEFAULT_ANTIGRAVITY_MODEL,
             "0.174.0",
@@ -385,7 +385,7 @@ class TestMockedLiveE2EHarness(unittest.TestCase):
             gh_calls: list[list[str]] = []
             created_pr_state: dict[str, object] = {
                 "number": 101,
-                "url": "https://github.com/54123-phoenix/cat-cat-cat/pull/101",
+                "url": "https://github.com/aobo-han/cat-cat-cat/pull/101",
                 "title": "[code_quality] Add explicit docstring to add helper",
                 "body": "",
                 "state": "OPEN",
@@ -466,7 +466,7 @@ class TestMockedLiveE2EHarness(unittest.TestCase):
                     return subprocess.CompletedProcess(
                         cmd,
                         0,
-                        stdout="https://github.com/54123-phoenix/cat-cat-cat/pull/101\n",
+                        stdout="https://github.com/aobo-han/cat-cat-cat/pull/101\n",
                         stderr="",
                     )
                 if sub == ["pr", "view"]:
@@ -537,7 +537,7 @@ class TestMockedLiveE2EHarness(unittest.TestCase):
 
             pr_state = {
                 "number": 202,
-                "url": "https://github.com/54123-phoenix/cat-cat-cat/pull/202",
+                "url": "https://github.com/aobo-han/cat-cat-cat/pull/202",
                 "title": "[e2e-security] Synthetic auth bypass test",
                 "body": "Synthetic E2E security intercept test.",
                 "state": "OPEN",

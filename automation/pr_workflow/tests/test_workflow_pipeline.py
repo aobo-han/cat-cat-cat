@@ -351,13 +351,13 @@ class TestInspectorRunner(unittest.TestCase):
                     return subprocess.CompletedProcess(
                         cmd,
                         0,
-                        stdout="https://github.com/54123-phoenix/cat-cat-cat/pull/42\n",
+                        stdout="https://github.com/aobo-han/cat-cat-cat/pull/42\n",
                         stderr="",
                     )
                 if cmd[1:3] == ["pr", "view"]:
                     pr_json = {
                         "number": 42,
-                        "url": "https://github.com/54123-phoenix/cat-cat-cat/pull/42",
+                        "url": "https://github.com/aobo-han/cat-cat-cat/pull/42",
                         "title": "[code_quality] Simplify helper return value",
                         "body": "ok",
                         "state": "OPEN",
@@ -423,7 +423,7 @@ class TestMainReviewer(unittest.TestCase):
             changed_files=("cat-backend/app/sample.py",),
             additions=1,
             deletions=0,
-            url="https://github.com/54123-phoenix/cat-cat-cat/pull/101",
+            url="https://github.com/aobo-han/cat-cat-cat/pull/101",
         )
 
     def test_pre_gate_catches_sensitive_paths_secrets_dangerous_patterns_and_blast_radius(
@@ -535,7 +535,7 @@ class TestMainReviewer(unittest.TestCase):
         )
         self.assertTrue(
             any(
-                cmd[1:3] == ["api", "repos/54123-phoenix/cat-cat-cat/statuses/deadbeef101"]
+                cmd[1:3] == ["api", "repos/aobo-han/cat-cat-cat/statuses/deadbeef101"]
                 and "state=success" in cmd
                 for cmd, _ in gh_cmds
             )
@@ -594,7 +594,7 @@ class TestMainReviewer(unittest.TestCase):
         self.assertIn("<!-- main-reviewer:BLOCKED -->", decision.comment_body)
         self.assertTrue(
             any(
-                cmd[1:3] == ["api", "repos/54123-phoenix/cat-cat-cat/statuses/badbeef202"]
+                cmd[1:3] == ["api", "repos/aobo-han/cat-cat-cat/statuses/badbeef202"]
                 and "state=failure" in cmd
                 for cmd, _ in gh_cmds
             )
@@ -678,7 +678,7 @@ class TestMainReviewer(unittest.TestCase):
             self.assertTrue(
                 any(
                     cmd[1:3]
-                    == ["api", "repos/54123-phoenix/cat-cat-cat/statuses/deadbeef101"]
+                    == ["api", "repos/aobo-han/cat-cat-cat/statuses/deadbeef101"]
                     and "state=failure" in cmd
                     for cmd, _ in gh_cmds
                 )
@@ -697,14 +697,14 @@ class TestOrchestratorAndCLI(unittest.TestCase):
 
     def test_cli_sync_check_json(self) -> None:
         fake_payload = {
-            "repo": "54123-phoenix/cat-cat-cat",
+            "repo": "aobo-han/cat-cat-cat",
             "repo_root": "E:/ai_test/cat",
             "git": {
                 "branch": "feat/pr-workflow",
                 "head": "826de7f",
                 "clean": True,
                 "dirty_entries": [],
-                "remotes": ["origin https://github.com/54123-phoenix/cat-cat-cat.git (fetch)"],
+                "remotes": ["origin https://github.com/aobo-han/cat-cat-cat.git (fetch)"],
             },
             "github_auth": {"scopes": ["gist", "read:org", "repo"], "has_workflow_scope": False, "error": None},
             "models": {
@@ -784,7 +784,7 @@ class TestOrchestratorAndCLI(unittest.TestCase):
                         stdout=json.dumps(
                             {
                                 "number": 77,
-                                "url": "https://github.com/54123-phoenix/cat-cat-cat/pull/77",
+                                "url": "https://github.com/aobo-han/cat-cat-cat/pull/77",
                                 "title": "Simple fix",
                                 "body": "",
                                 "state": "OPEN",
