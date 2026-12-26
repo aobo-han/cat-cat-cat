@@ -1,5 +1,4 @@
 from app.time_utils import utc_now
-from datetime import datetime
 
 from sqlalchemy.orm import Session
 
@@ -19,34 +18,34 @@ def answer_cat_intel(db: Session, request: CatIntelRequest) -> CatIntelResponse:
     message = request.message.strip()
     cat = tools.find_cat(db, message)
     if cat:
-        return _answer_cat(db, cat)
+        return answer_cat(db, cat)
 
     if request.context.latitude is not None and request.context.longitude is not None and any(
         word in message for word in ("附近", "周围", "我这", "这里", "哪")
     ):
-        return _answer_nearby(db, request)
+        return answer_nearby(db, request)
 
     location = request.context.location_name or next((item for item in LOCATION_HINTS if item in message), None)
     if location and any(word in message for word in ("猫", "活跃", "最近", "哪里", "哪只", "遇")):
-        return _answer_location(db, location)
+        return answer_location(db, location)
 
-    return _answer_hotspots(db, route=any(word in message for word in ("路线", "规划", "怎么走", "半小时", "分钟")))
+    return answer_hotspots(db, request)
 
 
-def _answer_cat(db: Session, cat) -> CatIntelResponse:
+def answer_cat(db: Session, cat) -> CatIntelResponse:
     activity = tools.cat_activity(db, cat)
     if not activity["count"]:
-        answer = f"近期没有查到 {cat.name} 的已审核偶遇。档案常见区域是 {cat.location or '暂未记录'}，但这不能作为实时位置。"
+        answer = f"近 14 天没有查到 {cat.name} 的已审核偶遇，暂时无法判断活动地点。"
         return _response(answer, "cat_activity", "none", actions=[_cat_action(cat.id, cat.name)], limitations=[GENERIC_LIMITATION])
     location, location_count = activity["locations"][0]
     period, period_count = activity["periods"][0]
     answer = f"近 14 天，{cat.name} 有 {activity['count']} 条已审核偶遇，最常出现在{location}（{location_count} 次），记录最多的时段是{period}（{period_count} 次）。"
-    evidence = [CatIntelEvidence(label=f"{location}近 14 天记录 {location_count} 次", source="approved_sightings", observed_at=activity["latest"])]
+    evidence = [CatIntelEvidence(label=f"{cat.name}近 14 天记录 {activity['count']} 次", source="approved_sightings", observed_at=activity["latest"])]
     actions = [_cat_action(cat.id, cat.name), CatIntelAction(type="open_map", label="在地图中查看", params={"location": location})]
     return _response(answer, "cat_activity", activity["quality"], evidence, actions, [GENERIC_LIMITATION])
 
 
-def _answer_location(db: Session, location: str) -> CatIntelResponse:
+def answer_location(db: Session, location: str) -> CatIntelResponse:
     activity = tools.location_activity(db, location)
     if not activity["count"]:
         return _response(f"近 14 天没有查到{location}的已审核偶遇记录。可以换一个地点查询，或到现场记录新的偶遇。", "location_activity", "none", actions=[CatIntelAction(type="open_scan", label="记录新偶遇")])
@@ -60,7 +59,7 @@ def _answer_location(db: Session, location: str) -> CatIntelResponse:
     return _response(answer, "location_activity", activity["quality"], evidence, actions, [GENERIC_LIMITATION])
 
 
-def _answer_nearby(db: Session, request: CatIntelRequest) -> CatIntelResponse:
+def answer_nearby(db: Session, request: CatIntelRequest) -> CatIntelResponse:
     context = request.context
     rows = tools.nearby_activity(db, context.latitude, context.longitude)
     if not rows:
@@ -77,7 +76,8 @@ def _answer_nearby(db: Session, request: CatIntelRequest) -> CatIntelResponse:
     return _response(answer, "nearby_activity", tools.data_quality(len(rows)), evidence, [CatIntelAction(type="open_map", label="查看附近地图")], [GENERIC_LIMITATION])
 
 
-def _answer_hotspots(db: Session, route: bool) -> CatIntelResponse:
+def answer_hotspots(db: Session, request: CatIntelRequest) -> CatIntelResponse:
+    route = any(word in request.message for word in ("路线", "规划", "怎么走", "半小时", "分钟"))
     rows = tools.hotspots(db)
     intent = "route_recommendation" if route else "hotspot_summary"
     if not rows:

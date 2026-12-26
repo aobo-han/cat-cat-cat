@@ -1,4 +1,4 @@
-from app.time_utils import utc_now
+from app.time_utils import campus_slot, utc_now
 import math
 from datetime import datetime, timedelta
 from typing import Optional
@@ -7,6 +7,8 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app import models
+
+PERIOD_LABELS = {"morning": "清晨", "noon": "午间", "afternoon": "午后", "evening": "傍晚", "night": "凌晨"}
 
 
 def _location_expr():
@@ -56,12 +58,11 @@ def cat_activity(db: Session, cat: models.Cat, days: int = 14) -> dict:
         .all()
     )
     locations: dict[str, int] = {}
-    periods = {"清晨": 0, "午间": 0, "午后": 0, "傍晚": 0}
+    periods = dict.fromkeys(PERIOD_LABELS.values(), 0)
     for row in rows:
-        location = row.location_name or row.location or cat.location or "校园某处"
+        location = row.location_name or row.location or "校园某处"
         locations[location] = locations.get(location, 0) + 1
-        hour = row.created_at.hour
-        period = "清晨" if hour < 11 else "午间" if hour < 14 else "午后" if hour < 18 else "傍晚"
+        period = PERIOD_LABELS[campus_slot(row.created_at)]
         periods[period] += 1
     return {
         "cat": cat,
@@ -78,7 +79,7 @@ def location_activity(db: Session, location: str, days: int = 14) -> dict:
     rows = (
         db.query(models.Sighting, models.Cat)
         .join(models.Cat, models.Cat.id == models.Sighting.cat_id)
-        .filter(*_approved_since(days), expr.ilike(f"%{location.strip()}%"))
+        .filter(*_approved_since(days), expr.icontains(location.strip(), autoescape=True))
         .order_by(models.Sighting.created_at.desc())
         .all()
     )

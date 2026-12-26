@@ -1,7 +1,7 @@
 Task: Sync the cat project with GitHub by committing all changes and pushing
 
 Context: Project at D:/Desktop/cat/
-GitHub repo: origin (https://github.com/54123-phoenix/cat-cat-cat.git)
+GitHub repo: origin (https://github.com/aobo-han/cat-cat-cat.git)
 Current branch: main
 
 Steps:

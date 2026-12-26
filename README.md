@@ -7,7 +7,7 @@
 **Team echomind（复旦大学 5 人团队）· 未来智造智能体大赛决赛作品**  
 韩奥博 · 胡圣航 · 张语菲 · 史沐凡 · 李柏慷
 
-[![CI 7/7](https://img.shields.io/badge/GitHub%20Actions-7%2F7%20CI-0E419C)](https://github.com/aobo-han/cat-cat-cat/actions)
+[![Build & Preview](https://github.com/aobo-han/cat-cat-cat/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aobo-han/cat-cat-cat/actions/workflows/ci.yml)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)](https://react.dev)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.104-009688?logo=fastapi)](https://fastapi.tiangolo.com)
 [![Taro](https://img.shields.io/badge/Taro-4%20WeApp-1677FF)](https://taro.zone)
@@ -22,10 +22,10 @@
 ## 核心亮点
 
 - **开放集四态视觉识猫（认得准，也不胡猜）**：`YOLOv8m` 检测裁剪 → `letterbox224` 保比例均值填充 → `DINOv3` 特征 → `FAISS` 向量检索，显式区分 `confirmed`、`uncertain`、`unknown`、`unavailable` 四态；通过张量反归一化诊断定位旧 `center224` 切头缺陷，在公开独立留出集上达到 **86.11% 已知确认（Top-1 100%）** 与 **1.67% 未知误认（狗负例 0/20）**。
-- **可溯源多工具猫情报 Agent（绝不编造点位）**：内置 `热点统计`、`猫档案检索`、`附近观测`、`寻猫路线` 4 类确定性只读工具，**只读猫协已审核观测库**并强制回显最近观测时间（`observed_at`）；外部 LLM 不可用时自动无缝回退本地确定性引擎（实测 **16 ms** 响应）。
+- **可溯源的猫情报 Agent**：模型可规划猫咪、地点、附近和热点查询，每次请求累计最多执行 `AGENT_MAX_TOOL_CALLS` 次模型指定的工具调用（默认 3 次）。服务端根据已审核的观测生成回答，提供最近观测时间（`observed_at`），按校区时区（UTC+8）统计时段；没有观测时置信度为 `none`。未配置模型或规划失败时可使用本地规则查询。
 - **人类在环治理闭环（彻底阻断脏数据污染）**：识猫永不自动写库 → 前端双图显式人工核对 → 携 `UUID` 幂等键提交 → 猫协待审隔离队列 → FAISS 参考库版本化原子发布与一键回滚。
 - **双端完整产品体验**：**Web 21 页 + 微信小程序 17 页**，支持复旦蓝 `#0E419C` 主视觉与深浅双主题、`⌘K` 全局命令面板、高德校园热力地图（含无 Key 离线降级视图）、寻猫路线、免登录公开猫主页、偶遇纪念卡、每日猫缘扭蛋、勋章护照与个人周报/年报。
-- **工程验收与性能打磨**：GitHub Actions **7/7 CI 门禁全绿**，覆盖 **473+ 后端测试**、**182 Web Vitest**、**14 小程序测试**与 **27 个 Playwright 浏览器/重连/参考库场景**；按需拆包与懒加载使 Web 首包体积骤降 **-48.3%**（`509.79 kB → 263.55 kB`，0 Chunk 告警）。
+- **工程验收与性能打磨**：GitHub Actions 设置 7 项 CI 门禁，覆盖 **473+ 后端测试**、**182 Web Vitest**、**14 小程序测试**与 **27 个 Playwright 浏览器/重连/参考库场景**；按需拆包与懒加载使 Web 首包体积减少 **48.3%**（`509.79 kB → 263.55 kB`，0 Chunk 告警）。
 
 ---
 

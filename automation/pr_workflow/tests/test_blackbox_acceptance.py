@@ -394,12 +394,12 @@ class TestGitHubOpsNoMergeAndRedactionContracts(unittest.TestCase):
             captured_cmds.append(list(cmd))
             # Return valid JSON when create_pr calls gh pr create / gh pr view
             if "pr" in cmd and "create" in cmd:
-                return subprocess.CompletedProcess(cmd, 0, stdout="https://github.com/54123-phoenix/cat-cat-cat/pull/99\n", stderr="")
+                return subprocess.CompletedProcess(cmd, 0, stdout="https://github.com/aobo-han/cat-cat-cat/pull/99\n", stderr="")
             if "pr" in cmd and "view" in cmd:
                 return subprocess.CompletedProcess(
                     cmd,
                     0,
-                    stdout=json.dumps({"number": 99, "url": "https://github.com/54123-phoenix/cat-cat-cat/pull/99", "merged": False}),
+                    stdout=json.dumps({"number": 99, "url": "https://github.com/aobo-han/cat-cat-cat/pull/99", "merged": False}),
                     stderr="",
                 )
             return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
@@ -534,7 +534,7 @@ class TestMainReviewerFailClosedGatingContracts(unittest.TestCase):
             "changed_files": ("cat-frontend/src/pages/Home.tsx",),
             "additions": 1,
             "deletions": 1,
-            "url": "https://github.com/54123-phoenix/cat-cat-cat/pull/42",
+            "url": "https://github.com/aobo-han/cat-cat-cat/pull/42",
             "labels": ("automated-inspection",),
             "merged": False,
             "verification_failed": False,

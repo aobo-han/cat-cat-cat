@@ -41,7 +41,7 @@
    ```
 3. 克隆项目 + 创建 `.env` 文件：
    ```bash
-   git clone https://github.com/54123-phoenix/cat-cat-cat.git
+   git clone https://github.com/aobo-han/cat-cat-cat.git
    cd cat-cat-cat
    cp .env.example .env
    ```

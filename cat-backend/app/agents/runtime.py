@@ -1,83 +1,91 @@
-from app.time_utils import utc_now
 import json
-from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from app.agents import provider, tools
-from app.agents.cat_intel import GENERIC_LIMITATION, answer_cat_intel
-from app.agents.schemas import CatIntelAction, CatIntelEvidence, CatIntelRequest, CatIntelResponse
+from app.agents import cat_intel, provider, tools
+from app.agents.schemas import CatIntelRequest, CatIntelResponse
 from app.config import settings
+from app.time_utils import utc_now
 
-SYSTEM_PROMPT = """你是猫猫社区的猫情报 Agent。你必须先调用工具获取事实，再回答用户。
-只陈述工具返回的已审核社区观测；历史出现不是实时位置，不能保证遇见。回答使用简洁中文，说明时间窗口和样本量。
-不要建议投喂。工具没有数据时明确说不知道。不要编造猫名、地点、天气或记录。"""
+SYSTEM_PROMPT = """你是校园猫情报查询规划器。只按用户问题选择所需的只读工具，地点参数须来自问题或上下文。
+附近查询使用客户端已授权的位置。不要重复调用同一查询，获得结果后停止。最终回答由服务端依据已审核记录生成。"""
 
 TOOL_DEFINITIONS = [
     {"type": "function", "function": {"name": "cat_activity", "description": "查询一只猫近14天的活动记录", "parameters": {"type": "object", "properties": {"cat_name": {"type": "string"}}, "required": ["cat_name"]}}},
     {"type": "function", "function": {"name": "location_activity", "description": "查询地点近14天的猫活动", "parameters": {"type": "object", "properties": {"location": {"type": "string"}}, "required": ["location"]}}},
     {"type": "function", "function": {"name": "hotspots", "description": "查询近14天校园热点", "parameters": {"type": "object", "properties": {}}}},
-    {"type": "function", "function": {"name": "nearby_activity", "description": "根据坐标查询1公里内活动", "parameters": {"type": "object", "properties": {"latitude": {"type": "number"}, "longitude": {"type": "number"}}, "required": ["latitude", "longitude"]}}},
+    {"type": "function", "function": {"name": "nearby_activity", "description": "根据用户授权的位置查询1公里内活动", "parameters": {"type": "object", "properties": {}}}},
 ]
 
 
 def run_cat_intel(db: Session, request: CatIntelRequest) -> CatIntelResponse:
-    if not provider.is_configured():
-        return answer_cat_intel(db, request)
-    context = request.context.model_dump(mode="json", exclude_none=True)
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": f"用户上下文：{json.dumps(context, ensure_ascii=False)}\n问题：{request.message}"}]
-    evidence = []
-    actions = []
+    remaining = settings.AGENT_MAX_TOOL_CALLS
+    if remaining <= 0 or not provider.is_configured():
+        return cat_intel.answer_cat_intel(db, request)
+
+    context = request.context.model_dump(mode="json", exclude_none=True, exclude={"latitude", "longitude"})
+    context["has_location"] = request.context.latitude is not None and request.context.longitude is not None
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": f"用户上下文：{json.dumps(context, ensure_ascii=False)}\n问题：{request.message}"},
+    ]
+    answers = []
     try:
-        for _ in range(settings.AGENT_MAX_TOOL_CALLS):
+        while remaining > 0:
             reply = provider.complete(messages, TOOL_DEFINITIONS)
-            calls = reply.get("tool_calls") or []
-            if not calls:
-                content = (reply.get("content") or "").strip()
-                if not content or not evidence:
-                    break
-                return CatIntelResponse(answer=content, mode="agent", intent="tool_answer", confidence=_quality(evidence), evidence=evidence, actions=actions, limitations=[GENERIC_LIMITATION], generated_at=utc_now())
+            calls = reply.get("tool_calls") if isinstance(reply, dict) else None
+            if not isinstance(calls, list) or not calls:
+                break
             messages.append(reply)
-            for call in calls:
-                result, new_evidence, new_actions = _execute(db, call, request)
-                evidence.extend(new_evidence)
-                actions.extend(new_actions)
-                messages.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result, ensure_ascii=False, default=str)})
+            # A single model turn can request multiple tools. Count each dispatch.
+            for call in calls[:remaining]:
+                remaining -= 1
+                result = _execute(db, call, request)
+                if not any(item.answer == result.answer for item in answers):
+                    answers.append(result)
+                messages.append({
+                    "role": "tool", "tool_call_id": call["id"],
+                    "content": result.model_dump_json(include={"answer", "evidence"}),
+                })
     except (provider.AgentProviderError, KeyError, TypeError, ValueError):
+        # Keep completed queries if the next planning round fails.
         pass
-    return answer_cat_intel(db, request)
+    if not answers:
+        return cat_intel.answer_cat_intel(db, request)
+
+    # Only server-rendered facts reach the client. Model prose is never evidence.
+    levels = ("none", "low", "medium", "high")
+    return CatIntelResponse(
+        answer="\n".join(item.answer for item in answers),
+        mode="agent",
+        intent="tool_answer",
+        confidence=min((item.confidence for item in answers), key=levels.index),
+        evidence=[entry for item in answers for entry in item.evidence],
+        actions=[action for item in answers for action in item.actions],
+        limitations=[cat_intel.GENERIC_LIMITATION],
+        generated_at=utc_now(),
+    )
 
 
-def _execute(db, call, request):
+def _execute(db: Session, call: dict, request: CatIntelRequest) -> CatIntelResponse:
     name = call["function"]["name"]
     args = provider.parse_arguments(call)
-    evidence, actions = [], []
+    if not isinstance(args, dict):
+        raise ValueError("Expected an object of tool arguments")
     if name == "cat_activity":
-        cat = tools.find_cat(db, str(args.get("cat_name", "")))
-        if not cat:
-            return {"found": False}, evidence, actions
-        item = tools.cat_activity(db, cat)
-        result = {"cat_id": cat.id, "cat_name": cat.name, "count": item["count"], "locations": item["locations"], "periods": item["periods"], "latest": item["latest"], "quality": item["quality"]}
-        actions.append(CatIntelAction(type="open_cat", label=f"查看{cat.name}档案", params={"cat_id": cat.id}))
+        query = args.get("cat_name")
+        cat = tools.find_cat(db, query) if isinstance(query, str) else None
+        if cat:
+            return cat_intel.answer_cat(db, cat)
     elif name == "location_activity":
-        result = tools.location_activity(db, str(args.get("location", "")))
-        actions.append(CatIntelAction(type="open_map", label="在地图中查看", params={"location": result["location"]}))
+        location = args.get("location")
+        if isinstance(location, str) and location.strip():
+            location = location.strip()
+            if location in request.message or location == request.context.location_name:
+                return cat_intel.answer_location(db, location)
     elif name == "nearby_activity":
-        lat = args.get("latitude", request.context.latitude)
-        lng = args.get("longitude", request.context.longitude)
-        if lat is None or lng is None:
-            return {"error": "location_permission_required"}, evidence, actions
-        rows = tools.nearby_activity(db, float(lat), float(lng))
-        result = {"count": len(rows), "items": [{"cat_id": row["cat"].id, "cat_name": row["cat"].name, "distance_km": row["distance_km"], "observed_at": row["sighting"].created_at} for row in rows[:10]]}
-        actions.append(CatIntelAction(type="open_map", label="查看附近地图"))
-    else:
-        result = {"items": tools.hotspots(db)}
-        actions.append(CatIntelAction(type="open_map", label="查看热度地图"))
-    count = result.get("count", sum(item.get("count", 0) for item in result.get("items", [])))
-    latest = result.get("latest")
-    evidence.append(CatIntelEvidence(label=f"近14天已审核观测 {count} 条", source="approved_sightings", observed_at=latest))
-    return result, evidence, actions
-
-
-def _quality(evidence):
-    return "medium" if evidence else "none"
+        if request.context.latitude is not None and request.context.longitude is not None:
+            return cat_intel.answer_nearby(db, request)
+    elif name == "hotspots":
+        return cat_intel.answer_hotspots(db, request)
+    raise ValueError("Unsupported tool or missing query context")

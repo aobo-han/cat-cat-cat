@@ -1,6 +1,6 @@
 # 多角色自动巡检、GitHub PR 生成与主代理分级审核工作流
 
-本文档说明仓库 `54123-phoenix/cat-cat-cat`（本地工作区 `e:\ai_test\cat`）的自动化巡检、PR 生成与主代理分级审核工作流 (`automation/pr_workflow`) 的架构、模型配置、安全脱敏、运行方式及 GitHub Actions 门禁模板安装步骤。
+本文档说明仓库 `aobo-han/cat-cat-cat`（本地工作区 `e:\ai_test\cat`）的自动化巡检、PR 生成与主代理分级审核工作流 (`automation/pr_workflow`) 的架构、模型配置、安全脱敏、运行方式及 GitHub Actions 门禁模板安装步骤。
 
 ---
 
@@ -12,7 +12,7 @@
 [本地编排器: python -m automation.pr_workflow / scripts/run_pr_workflow.ps1]
    │
    ├── 1. 环境与同步检查 (sync-check)
-   │      ├── 校验本地 Git 远端 (54123-phoenix/cat-cat-cat)、分支与工作区状态
+   │      ├── 校验本地 Git 远端 (aobo-han/cat-cat-cat)、分支与工作区状态
    │      ├── 校验 gh 登录态及 OAuth scopes（识别是否包含 workflow scope）
    │      └── 校验 codex (>= 0.174.0) 与 antigravity (agy.EXE) 可执行文件
    │

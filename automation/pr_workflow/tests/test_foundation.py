@@ -71,7 +71,7 @@ def _completed(
 
 class TestConfig(unittest.TestCase):
     def test_required_constants(self) -> None:
-        self.assertEqual(DEFAULT_REPO, "54123-phoenix/cat-cat-cat")
+        self.assertEqual(DEFAULT_REPO, "aobo-han/cat-cat-cat")
         self.assertEqual(DEFAULT_CODEX_MODEL, "gpt-6.2-astra")
         self.assertEqual(ALLOWED_CODEX_EFFORTS, ("high", "xhigh"))
         self.assertEqual(DEFAULT_ANTIGRAVITY_MODEL, "gemini-4-neon-high")
@@ -649,7 +649,7 @@ class TestGitHubOps(unittest.TestCase):
             if cmd[1:3] == ["pr", "create"]:
                 return _completed(
                     cmd,
-                    stdout="https://github.com/54123-phoenix/cat-cat-cat/pull/42\n",
+                    stdout="https://github.com/aobo-han/cat-cat-cat/pull/42\n",
                 )
             if cmd[1:3] == ["pr", "view"]:
                 return _completed(
@@ -657,7 +657,7 @@ class TestGitHubOps(unittest.TestCase):
                     stdout=json.dumps(
                         {
                             "number": 42,
-                            "url": "https://github.com/54123-phoenix/cat-cat-cat/pull/42",
+                            "url": "https://github.com/aobo-han/cat-cat-cat/pull/42",
                             "title": "Fix bug",
                             "body": "ok",
                             "state": "OPEN",
